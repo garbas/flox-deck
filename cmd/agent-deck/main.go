@@ -5766,6 +5766,10 @@ func handleUninstall(args []string) {
 				continue
 			}
 			seenChecked[cleanPath] = struct{}{}
+			if c.itemType == uninstallHomeItemType {
+				fmt.Printf("  - %s (agent-deck entries inside %s)\n", agentpaths.DisplayPath(cleanPath), agentpaths.HomeEnv)
+				continue
+			}
 			fmt.Printf("  - %s (%s)\n", cleanPath, strings.ToLower(c.label))
 		}
 		fmt.Printf("  - %s (for agent-deck config)\n", tmuxConf)
@@ -5808,6 +5812,12 @@ func handleUninstall(args []string) {
 				fmt.Printf("  • Legacy directory: %s\n", item.path)
 				fmt.Println("    Including: pre-XDG sessions, config, logs, cache")
 			}
+		case uninstallHomeArtifactType:
+			if *keepData {
+				fmt.Printf("  ○ Agent Deck entry: %s (keeping)\n", agentpaths.DisplayPath(item.path))
+			} else {
+				fmt.Printf("  • Agent Deck entry: %s\n", agentpaths.DisplayPath(item.path))
+			}
 		case "tmux":
 			if *keepTmuxConfig {
 				fmt.Println("  ○ tmux config: ~/.tmux.conf (keeping)")
@@ -5816,6 +5826,7 @@ func handleUninstall(args []string) {
 			}
 		}
 	}
+	printUninstallHomeKept("  ")
 
 	fmt.Println()
 
@@ -6008,6 +6019,19 @@ func handleUninstall(args []string) {
 				continue
 			}
 
+			if item.itemType == uninstallHomeArtifactType {
+				// AGENT_DECK_HOME: remove the entry, never the home.
+				home, _ := agentpaths.HomeOverride()
+				shown := agentpaths.DisplayPath(item.path)
+				fmt.Printf("Removing %s...\n", shown)
+				if err := removeUninstallHomeArtifact(home, item.path); err != nil {
+					fmt.Printf("Warning: failed to remove %s: %s\n", shown, agentpaths.DisplayPath(err.Error()))
+				} else {
+					fmt.Printf("✓ Removed: %s\n", shown)
+				}
+				continue
+			}
+
 			fmt.Printf("Removing %s...\n", item.path)
 			if err := removeUninstallLocation(item.path); err != nil {
 				fmt.Printf("Warning: failed to remove %s: %v\n", item.path, err)
@@ -6023,7 +6047,9 @@ func handleUninstall(args []string) {
 	fmt.Println("╚════════════════════════════════════════╝")
 	fmt.Println()
 
-	if *keepData {
+	if _, ok := agentpaths.HomeOverride(); ok {
+		printUninstallHomeKept("")
+	} else if *keepData {
 		fmt.Println("Note: XDG config/data/cache locations and legacy ~/.agent-deck/ were preserved.")
 		fmt.Println("      Remove them manually with trash after reviewing their contents.")
 	}
