@@ -63,6 +63,7 @@ All options for `$XDG_CONFIG_HOME/agent-deck/config.toml` (default `~/.config/ag
 - [[mcp_pool] Section](#mcp_pool-section)
 - [[mcps.*] Section](#mcps-section)
 - [[tools.*] Section](#tools-section)
+- [Stack providers](#stack-providers)
 - [Path Resolution](#path-resolution)
 - [Deprecated Keys](#deprecated-keys)
 - [Data Locations](#data-locations)
@@ -179,6 +180,7 @@ prompt_suggestions = "on"          # Optional override of [launch].prompt_sugges
 | `profiles.<name>.claude.prompt_suggestions` | string | none | `children-off`, `on` or `off` for sessions of that agent-deck profile. Takes precedence over `[launch].prompt_suggestions` (profiles have no launch section, so the override lives here). See [Prompt suggestions](#prompt-suggestions-in-launched-sessions). |
 | `extra_args` | array of strings | `[]` | Extra Claude CLI flags remembered from the New Session dialog and appended to new/restarted Claude sessions. Do not store secrets here. |
 | `env_file` | string | `""` | A .env file sourced for Claude sessions only. Sourced after global `[shell].env_files`. See [Path Resolution](#path-resolution). |
+| `stack_provider` | string | `""` | Command that reports the session's plugins, skills and MCP servers as JSON (`{"plugins": [{"name", "version", "source", "skills": [...], "mcps": [{"name", "transport"}]}]}`; extra fields are ignored). agent-deck runs it through `sh -c` in the session's project directory at every start and restart (5 s timeout) and caches the result on the session. A failed run is cached as an error and never blocks the start. Example: `"flox-agent list --json --agent claude"`. See [Stack providers](#stack-providers). |
 | `hooks_enabled` | bool | `true` | Enables Claude Code lifecycle hooks for real-time status detection. Set `false` to opt out of hook-based detection and the TUI install prompt. |
 | `statusline_feed` | bool | `true` | Lets `agent-deck hooks install` and the automatic repair wrap Claude's `statusLine` with `agent-deck usage statusline-wrap`, which records each session's model, context and 5h/7d (`usage statusline`, `usage.statusline` events) and then runs your previous command unchanged (or prints a short default line when there was none). The active Claude config is wrapped only while agent-deck's hooks are installed there; named account slots are always wrapped. Set `false` to leave every `statusLine` untouched; `hooks uninstall` still restores one that was wrapped earlier from `agent-deck-statusline-backup.json`. |
 | `command` | string | `"claude"` | Override the binary/invocation (e.g., `"cdw"` for a wrapper that sets `CLAUDE_CONFIG_DIR`). Forks use it too when its first word is an executable (an absolute path, or found on `PATH`); a fork runs under a non-interactive `bash -c` where shell aliases do not exist, so an alias forks with the literal `claude`. SSH and sandboxed forks always use `claude`. |
@@ -2023,6 +2025,7 @@ resume_flag = "--resume"
 | `output_format_flag` | string | No | Flag for headless JSON output used with `session_id_json_path` to capture an id on first start (optional; many TUIs need a manual bind instead). |
 | `session_id_json_path` | string | No | `jq` path extracting the session id from JSON output (pairs with `output_format_flag`). |
 | `dangerous_flag` / `dangerous_mode` | string / bool | No | Optional auto-approve flag (e.g. `"--always-approve"`). |
+| `stack_provider` | string | No | Same as `[claude].stack_provider`, for this tool's sessions. Wins over `[claude].stack_provider` for a Claude-compatible tool. See [Stack providers](#stack-providers). |
 
 **Session environment.** A custom tool starts with the same session variables as a built-in tool: `AGENTDECK_INSTANCE_ID`, `AGENTDECK_TITLE`, `AGENTDECK_TOOL` (the `[tools.<name>]` name) and `AGENTDECK_PROFILE`, plus `AGENTDECK_IDENTITY_FILE` when `[launch] inject_identity` is on. They are set on the tool's command line, after `env_file` and `env`, so they are in the process environment from its first instruction, on start and on restart.
 
@@ -2035,6 +2038,38 @@ resume_flag = "--resume"
 **Not covered: `--ssh` sessions that rely only on the capture path.** The capture runs on the remote host, and the tmux variable it would publish into lives on the controller, which nothing inside the remote shell can reach — so the publish is not emitted for remote sessions at all, rather than emitted and silently lost. A remote custom tool therefore persists its conversation only if it exports `session_id_env` (which agent-deck reads back through the pane) or if you bind it once with `agent-deck session set <title> tool-session-id <id>`. Resume itself works normally either way; it is the automatic capture that does not survive a reboot here.
 
 **Built-in icons:** claude=🤖, gemini=✨, opencode=🌐, codex=💻, copilot=🐙, hermes=☤, cursor=📝, shell=🐚
+
+## Stack providers
+
+A stack provider is an external command that owns a session's plugins,
+skills and MCP servers, for example an environment manager that stages them
+per launch. Set it per tool with `[claude].stack_provider` or
+`[tools.X].stack_provider`.
+
+agent-deck runs the command once per spawn (start and restart), in the
+session's project directory, through `sh -c`, with a 5 second timeout. It
+caches what the command printed on the session (`tool_data.provider_stack`).
+The command prints JSON on stdout:
+
+```json
+{
+  "plugins": [
+    {
+      "name": "superpowers",
+      "version": "5.1.0",
+      "source": "flox",
+      "skills": ["brainstorming", "writing-plans"],
+      "mcps": [{"name": "kitchenowl", "transport": "stdio"}]
+    }
+  ]
+}
+```
+
+Only `name` is required per plugin. Unknown fields are ignored, so a
+provider can print more than this schema. When the command is missing,
+exits non-zero, prints invalid JSON or times out, the session still starts
+and the cached stack records the error (the first line of stderr when there
+is one).
 
 ## Path Resolution
 

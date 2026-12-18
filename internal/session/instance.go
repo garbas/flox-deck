@@ -616,6 +616,11 @@ type Instance struct {
 	// `session set <id> instructions-file "<path>[,<path>...]"` (empty clears).
 	InstructionsFiles []string `json:"instructions_files,omitempty"`
 
+	// ProviderStack is the stack the tool's stack_provider last reported for
+	// this session (stack_provider.go), refreshed at every spawn. Nil when
+	// the tool has no provider or it has not run yet. Guarded by mu.
+	ProviderStack *ProviderStack `json:"provider_stack,omitempty"`
+
 	// QueuedMessage is the -m prompt of a session queued at its group's
 	// max_concurrent cap. Every path off the queue (Storage.StartQueued, a
 	// direct or TUI start, a restart) takes it off the row in the same write
@@ -1756,6 +1761,7 @@ func (i *Instance) start(fresh bool) (startErr error) {
 	// CLAUDE_CONFIG_DIR= prefix picks up the scratch path. No-op for
 	// conductors, explicit telegram channel owners, and non-claude tools.
 	i.prepareWorkerScratchConfigDirForSpawn() // also runs plugin auto-install per fix C1
+	i.RefreshProviderStack()
 
 	// Pre-accept Codex workspace trust for non-sandbox sessions so first launch
 	// does not stall on the trust dialog. Sandbox sessions seed trust after
@@ -2226,6 +2232,7 @@ func (i *Instance) StartWithMessage(message string) (startErr error) {
 	// must never be replaced by a mutable scratch/config resolution.
 	if i.crossHarnessLaunch == nil {
 		i.prepareWorkerScratchConfigDirForSpawn() // also runs plugin auto-install per fix C1
+		i.RefreshProviderStack()
 	}
 
 	// Start session normally (no embedded message logic)

@@ -45,6 +45,7 @@ type rowToolData struct {
 	ReportsTo                 string                  `json:"reports_to"`
 	ContextLevel              string                  `json:"context_level"`
 	InstructionsFiles         []string                `json:"instructions_files"`
+	ProviderStack             *ProviderStack          `json:"provider_stack"`
 	QueuedMessage             string                  `json:"queued_message"`
 	PromptSuggestions         string                  `json:"prompt_suggestions"`
 	WaitTimeout               string                  `json:"wait_timeout"`
@@ -170,6 +171,7 @@ func applyRowToolData(d *InstanceData, r *statedb.InstanceRow) {
 	if len(v.InstructionsFiles) > 0 {
 		d.InstructionsFiles = v.InstructionsFiles
 	}
+	d.ProviderStack = v.ProviderStack
 	d.QueuedMessage = v.QueuedMessage
 	d.PromptSuggestions = v.PromptSuggestions
 	d.WaitTimeout = v.WaitTimeout
@@ -268,6 +270,7 @@ func applyRowToolDataSlow(d *InstanceData, r *statedb.InstanceRow) {
 	d.ReportsTo = ReadReportsToFromToolData(r.ToolData)
 	d.ContextLevel = ReadContextLevelFromToolData(r.ToolData)
 	d.InstructionsFiles = ReadInstructionsFilesFromToolData(r.ToolData)
+	d.ProviderStack = ReadProviderStackFromToolData(r.ToolData)
 	d.QueuedMessage = ReadQueuedMessageFromToolData(r.ToolData)
 	d.PromptSuggestions = ReadPromptSuggestionsFromToolData(r.ToolData)
 	d.WaitTimeout = ReadWaitTimeoutFromToolData(r.ToolData)
