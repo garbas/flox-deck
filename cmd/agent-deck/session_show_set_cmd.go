@@ -143,6 +143,9 @@ func handleSessionShow(profile string, args []string) {
 	// consumes), not the raw sort_order, which ties at 0 on every
 	// launch-appended row.
 	groupTree := session.NewGroupTreeWithGroups(instances, groupsData)
+	// The stack a stack_provider owns (stack_provider.go), cached at spawn.
+	stack := inst.StackForDisplay()
+
 	jsonData := map[string]interface{}{
 		"id":                   inst.ID,
 		"title":                inst.Title,
@@ -280,6 +283,9 @@ func handleSessionShow(profile string, args []string) {
 		if len(inst.AutoLinkedChannels) > 0 {
 			jsonData["auto_linked_channels"] = inst.AutoLinkedChannels
 		}
+	}
+	if stack != nil {
+		jsonData["stack"] = stack
 	}
 	addCodexMetadataJSON(jsonData, inst)
 	// Say when a codex session's light is content detection only (no notify
@@ -426,6 +432,9 @@ func handleSessionShow(profile string, args []string) {
 		}
 	}
 
+	if stack != nil {
+		writeStackLines(&sb, stack)
+	}
 	if codexHooksState != "" {
 		sb.WriteString(fmt.Sprintf("Codex:   %s\n", codexHooksLine(codexHooksState, codexHooksConfig)))
 	}
@@ -1379,4 +1388,13 @@ func handleSessionSetTitleLock(profile string, args []string) {
 		"session_title": inst.Title,
 		"title_locked":  locked,
 	})
+}
+
+// writeStackLines prints a stack provider's stack: a status line, then one
+// line per plugin, indented under it.
+func writeStackLines(sb *strings.Builder, stack *session.ProviderStack) {
+	fmt.Fprintf(sb, "Stack:   %s (managed by %s)\n", stack.Status(), stack.Provider)
+	for _, line := range stack.PluginLines() {
+		sb.WriteString("         " + line + "\n")
+	}
 }

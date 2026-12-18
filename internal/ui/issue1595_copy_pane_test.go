@@ -73,8 +73,9 @@ func TestIssue1595CopyPaneHelpAndFooter(t *testing.T) {
 	// 100: tall enough to reach COPY & TEXT SELECTION without scrolling. The
 	// help overlay now counts each wrapped visual row individually rather
 	// than collapsing a wrapped row into one entry, so the content measures
-	// taller and needs more height to fit on a single page.
-	overlay.SetSize(120, 100)
+	// taller and needs more height to fit on a single page. 110: room for the
+	// refresh_stack row and a few more.
+	overlay.SetSize(120, 110)
 	overlay.ShowAll() // ASK-211: ? opens on 5 keys; these keys are in the full list
 	help := tmux.StripANSI(overlay.View())
 	if !strings.Contains(help, "V") || !strings.Contains(help, "Copy visible terminal text, including links") {

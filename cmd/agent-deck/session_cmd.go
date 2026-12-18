@@ -85,6 +85,8 @@ func handleSession(profile string, args []string) {
 		handleSessionUpdate(profile, args[1:])
 	case "set-transition-notify":
 		handleSessionSetTransitionNotify(profile, args[1:])
+	case "refresh-stack":
+		handleSessionRefreshStack(profile, args[1:])
 	case "set-title-lock":
 		handleSessionSetTitleLock(profile, args[1:])
 	case "set":
@@ -200,6 +202,7 @@ func printSessionHelp() {
 	fmt.Println("  update <id> --no-parent          Alias for unset-parent <id>")
 	fmt.Println("  update <id> --parent <pid>       Alias for set-parent <id> <pid>")
 	fmt.Println("  set-transition-notify <id> <on|off>  Enable/disable transition notifications")
+	fmt.Println("  refresh-stack <id>                   Re-run the tool's stack_provider and cache the stack")
 	fmt.Println("  set-title-lock <id> <on|off>         Lock/unlock title from Claude session-name sync (#697)")
 	fmt.Println()
 	fmt.Println("Global Options:")
