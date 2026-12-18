@@ -84,6 +84,22 @@ on-activate = '''
 
 [build]
 
+# flox-deck: this fork's agent-deck, installed under its own name so it sits
+# beside agent-deck. Same flags as the goreleaser build. sandbox stays off:
+# GOTOOLCHAIN fetches go1.26.12, newer than the Go in [install].
+# Publish by hand: flox publish -o garbas flox-deck
+[build.flox-deck]
+description = "agent-deck fork that reads its sessions' stack from Flox agent stacks"
+version.command = "git describe --tags --always | sed 's/^v//'"
+runtime-packages = []
+command = '''
+  version="$(git describe --tags --always | sed 's/^v//')"
+  mkdir -p "$out/bin"
+  CGO_ENABLED=0 go build -trimpath \
+    -ldflags "-s -w -X main.Version=$version -X main.BuildDate=$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+    -o "$out/bin/flox-deck" ./cmd/agent-deck
+'''
+
 
 ## Other Environment Options -----------------------------------------
 [options]
