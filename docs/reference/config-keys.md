@@ -30,6 +30,7 @@ What each key does, defaults and examples: the [config reference](../../skills/a
 | `claude.extra_args` | `[]string` | are user-supplied Claude CLI flags used as the New Session dialog default. They are persisted as discrete TOML array entries and copied to Instance.ExtraArgs when a Claude session is created. |
 | `claude.hooks_enabled` | `*bool` | enables Claude Code hooks for real-time status detection. When enabled, agent-deck uses lifecycle hooks (SessionStart, Stop, etc.) for instant, deterministic status updates instead of polling tmux content. Default: true (nil = use default true, set false to disable) |
 | `claude.keep_history` | `bool` | makes agent-deck raise cleanupPeriodDays to 36500 in the settings.json of every Claude config dir it launches a session into, so Claude Code never deletes old transcripts (its default is 30 days). A larger existing value is never lowered. Opt-in. Default: false (agent-deck writes nothing to settings… |
+| `claude.stack_provider` | `string` | is a command that reports the plugins, skills and MCP servers of a Claude session as JSON ({"plugins": [...]}, see stack_provider.go). When set, agent-deck runs it once per spawn in the session's project directory, caches the result on the session, and treats the stack as owned by the provider. Exam… |
 | `claude.statusline_feed` | `*bool` | lets `hooks install` (and the unattended heal) wrap the Claude statusLine with `agent-deck usage statusline-wrap`, so the core keeps each session's model, context and 5h/7d record. Set false to leave every statusLine untouched; `hooks uninstall` still restores one that was wrapped earlier. Default: … |
 | `claude.use_chrome` | `bool` | enables --chrome by default for Claude sessions. |
 | `claude.use_teammate_mode` | `bool` | enables --teammate-mode tmux by default for Claude sessions. |
@@ -551,6 +552,7 @@ What each key does, defaults and examples: the [config reference](../../skills/a
 | `tools.<name>.session_id_json_path` | `string` | is the jq path to extract session ID from JSON output |
 | `tools.<name>.spinner_chars` | `[]string` | replaces the default spinner characters entirely (use with caution) |
 | `tools.<name>.spinner_chars_extra` | `[]string` | appends additional spinner characters to the built-in defaults |
+| `tools.<name>.stack_provider` | `string` | is a command that reports the plugins, skills and MCP servers of this tool's sessions as JSON. Same contract as [claude].stack_provider; a value here wins over it. Default: "" (no provider) |
 | `tools.<name>.wrapper` | `string` | is an optional command that wraps the tool command. Use {command} placeholder to include the tool command, or omit it to replace the command. Example: wrapper = "nvim +'terminal {command}' +'startinsert'" |
 | `trace` | `TraceSettings` | is the [trace] section: agent activity tracing (ASK-129, internal/trace). Off by default; AGENTDECK_TRACE overrides it. |
 | `trace.level` | `string` | is off (default), metadata (ids, tool names, timings, status) or summaries (adds a short scrubbed shape summary per tool call). |

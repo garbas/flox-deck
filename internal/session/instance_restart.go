@@ -685,6 +685,7 @@ func (i *Instance) restart(env map[string]string) (err error) {
 	// current state. Same call as Start()/recreate paths — idempotent
 	// per (sourceProfileDir, plugins-set) and best-effort on failure.
 	i.prepareWorkerScratchConfigDirForSpawn()
+	i.RefreshProviderStack()
 
 	// Issue #956: custom-command Claude sessions whose hooks never fired
 	// (or whose wrapper script overrode CLAUDE_CONFIG_DIR) arrive at
@@ -1065,6 +1066,7 @@ func (i *Instance) restart(env map[string]string) (err error) {
 	// Prepare scratch CLAUDE_CONFIG_DIR for non-conductor claude workers
 	// on the restart path too (issue #59, v1.7.68).
 	i.prepareWorkerScratchConfigDirForSpawn() // also runs plugin auto-install per fix C1
+	i.RefreshProviderStack()
 
 	var command string
 	if IsClaudeCompatible(i.Tool) && i.ClaudeSessionID != "" {
