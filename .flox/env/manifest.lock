@@ -102,6 +102,16 @@
         "aarch64-linux",
         "x86_64-linux"
       ]
+    },
+    "build": {
+      "flox-deck": {
+        "command": "  version=\"$(git describe --tags --always | sed 's/^v//')\"\n  mkdir -p \"$out/bin\" \"$out/lib/flox-deck\"\n  CGO_ENABLED=0 go build -trimpath \\\n    -ldflags \"-s -w -X main.Version=$version -X main.BuildDate=$(date -u +%Y-%m-%dT%H:%M:%SZ)\" \\\n    -o \"$out/lib/flox-deck/flox-deck\" ./cmd/agent-deck\n  ln -s ../lib/flox-deck/flox-deck \"$out/bin/flox-deck\"\n",
+        "runtime-packages": [],
+        "version": {
+          "command": "git describe --tags --always | sed 's/^v//'"
+        },
+        "description": "agent-deck fork that reads its sessions' stack from Flox agent stacks"
+      }
     }
   },
   "packages": [
