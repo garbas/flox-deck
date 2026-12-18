@@ -315,6 +315,9 @@ func SetField(inst *Instance, field, value string, extraArgsTokens []string) (ol
 				Msg:   fmt.Sprintf("plugins only supported for claude sessions (this session's tool is %q); plugins are Claude Code enabledPlugins entries applied per-session via the worker scratch settings.json", inst.Tool),
 			}
 		}
+		if err := inst.RefuseIfStackProviderManaged(); err != nil {
+			return "", nil, &MutationError{Field: field, Msg: err.Error()}
+		}
 		oldValue = strings.Join(inst.Plugins, ",")
 		parsed := []string{}
 		for _, raw := range strings.Split(value, ",") {

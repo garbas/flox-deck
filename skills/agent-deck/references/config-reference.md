@@ -2071,6 +2071,22 @@ exits non-zero, prints invalid JSON or times out, the session still starts
 and the cached stack records the error (the first line of stderr when there
 is one).
 
+The provider owns the stack, so for a session whose tool has a provider
+agent-deck changes none of it:
+
+- No MCP config writes: `mcp attach` and `mcp detach`, `add`/`launch --mcp`,
+  the restart `.mcp.json` regeneration and the group loadout `mcps` are
+  skipped or refused.
+- No skill writes: `skill attach` and `skill detach` and the group loadout
+  `skills` are skipped or refused.
+- No plugin changes: `plugin attach` and `plugin detach`,
+  `add`/`launch --plugin`, the group loadout `plugins` and the plugin
+  auto-install at spawn are skipped or refused.
+- The TUI MCP, skill and plugin dialogs do not open for that session.
+
+A refused command exits 1 with `... managed by stack provider "<command>"`.
+Hooks, env files, `command` and `wrapper` work as for any other session.
+
 ## Path Resolution
 
 All `env_file` and `env_files` path values support the following formats:

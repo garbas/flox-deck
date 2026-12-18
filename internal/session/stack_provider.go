@@ -171,6 +171,24 @@ func (i *Instance) GetProviderStack() *ProviderStack {
 	return i.ProviderStack
 }
 
+// ErrStackProviderManaged is returned when agent-deck is asked to change
+// the MCPs, skills or plugins of a session whose stack is owned by a stack
+// provider. Match it with errors.Is.
+var ErrStackProviderManaged = errors.New("managed by stack provider")
+
+// RefuseIfStackProviderManaged returns an error wrapping
+// ErrStackProviderManaged when this session's tool has a stack provider,
+// nil otherwise.
+func (i *Instance) RefuseIfStackProviderManaged() error {
+	if i == nil {
+		return nil
+	}
+	if provider := i.StackProvider(); provider != "" {
+		return fmt.Errorf("MCPs, skills and plugins of this session are %w %q", ErrStackProviderManaged, provider)
+	}
+	return nil
+}
+
 // RefreshProviderStack runs the session's stack provider and caches the
 // result. It is a no-op returning nil when the tool has no provider. A
 // failed run is cached too (Error set); it never blocks the caller for more

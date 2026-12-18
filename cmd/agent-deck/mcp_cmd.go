@@ -405,6 +405,11 @@ func handleMCPAttach(profile string, args []string) {
 		exitCLI(2)
 		return // unreachable, satisfies staticcheck SA5011
 	}
+	if err := inst.RefuseIfStackProviderManaged(); err != nil {
+		out.Error(err.Error(), ErrCodeInvalidOperation)
+		exitCLI(1)
+		return
+	}
 
 	// Verify MCP exists in config.toml
 	availableMCPs := session.GetAvailableMCPs()
@@ -577,6 +582,11 @@ func handleMCPDetach(profile string, args []string) {
 		out.Error(errMsg, errCode)
 		exitCLI(2)
 		return // unreachable, satisfies staticcheck SA5011
+	}
+	if err := inst.RefuseIfStackProviderManaged(); err != nil {
+		out.Error(err.Error(), ErrCodeInvalidOperation)
+		exitCLI(1)
+		return
 	}
 
 	scope := session.GetMCPDefaultScope()

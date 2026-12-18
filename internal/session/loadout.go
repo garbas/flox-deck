@@ -43,6 +43,11 @@ func ApplyConfiguredLoadout(inst *Instance) []string {
 	if inst == nil || !IsClaudeCompatible(inst.Tool) {
 		return nil
 	}
+	if inst.HasStackProvider() {
+		// The stack provider owns this session's skills, MCPs and plugins
+		// (stack_provider.go); a group loadout would write beside it.
+		return nil
+	}
 	if inst.ProjectPath == "" || inst.SSHHost != "" {
 		// No local project path to materialize into (SSH sessions run on a
 		// remote working dir agent-deck cannot symlink into).
