@@ -6438,6 +6438,10 @@ func (h *Home) handleMainKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 					h.setError(fmt.Errorf("MCP management is not supported for tool %q", item.Session.Tool))
 					return h, nil
 				}
+				if err := item.Session.RefuseIfStackProviderManaged(); err != nil {
+					h.setError(err)
+					return h, nil
+				}
 				h.mcpDialog.SetSize(h.width, h.height)
 				if err := h.mcpDialog.Show(item.Session.ProjectPath, item.Session.ID, item.Session.Tool); err != nil {
 					h.setError(err)
@@ -6462,6 +6466,10 @@ func (h *Home) handleMainKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 			item := h.flatItems[h.cursor]
 			if item.Type == session.ItemTypeSession && item.Session != nil &&
 				session.IsClaudeCompatible(item.Session.Tool) {
+				if err := item.Session.RefuseIfStackProviderManaged(); err != nil {
+					h.setError(err)
+					return h, nil
+				}
 				h.pluginDialog.SetSize(h.width, h.height)
 				if err := h.pluginDialog.Show(item.Session); err != nil {
 					h.setError(err)
@@ -6549,6 +6557,10 @@ func (h *Home) handleMainKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 			item := h.flatItems[h.cursor]
 			if item.Type == session.ItemTypeSession && item.Session != nil &&
 				session.SupportsProjectSkills(item.Session.Tool) {
+				if err := item.Session.RefuseIfStackProviderManaged(); err != nil {
+					h.setError(err)
+					return h, nil
+				}
 				h.skillDialog.SetSize(h.width, h.height)
 				if err := h.skillDialog.Show(item.Session.ProjectPath, item.Session.ID, item.Session.Tool); err != nil {
 					h.setError(err)

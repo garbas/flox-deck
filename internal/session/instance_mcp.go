@@ -159,6 +159,9 @@ func (i *Instance) MCPInfoForLocalAttach() *MCPInfo {
 
 // WriteLocalMCPConfig writes catalog MCPs to this instance's project-local MCP file.
 func (i *Instance) WriteLocalMCPConfig(names []string) (err error) {
+	if err := i.RefuseIfStackProviderManaged(); err != nil {
+		return err
+	}
 	defer func() { i.recordTelemetryMCPError(err) }()
 	if i.Tool == "opencode" && i.openCodeUsesV2CLI() {
 		return WriteOpenCodeProjectMCP(i.ProjectPath, names, true)
@@ -174,6 +177,9 @@ func (i *Instance) WriteLocalMCPConfig(names []string) (err error) {
 
 // WriteGlobalMCPConfig writes catalog MCPs to this instance's global MCP store.
 func (i *Instance) WriteGlobalMCPConfig(names []string) (err error) {
+	if err := i.RefuseIfStackProviderManaged(); err != nil {
+		return err
+	}
 	defer func() { i.recordTelemetryMCPError(err) }()
 	if i.Tool == "opencode" && i.openCodeUsesV2CLI() {
 		return WriteOpenCodeGlobalMCP(names, true)

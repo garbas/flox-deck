@@ -362,6 +362,11 @@ func handleSkillAttach(profile string, args []string) {
 		exitCLI(2)
 		return
 	}
+	if err := inst.RefuseIfStackProviderManaged(); err != nil {
+		out.Error(err.Error(), ErrCodeInvalidOperation)
+		exitCLI(1)
+		return
+	}
 	if !session.SupportsProjectSkills(inst.Tool) {
 		out.Error(projectSkillsUnsupportedMessage(), ErrCodeInvalidOperation)
 		exitCLI(1)
@@ -464,6 +469,11 @@ func handleSkillDetach(profile string, args []string) {
 	if inst == nil {
 		out.Error(errMsg, errCode)
 		exitCLI(2)
+		return
+	}
+	if err := inst.RefuseIfStackProviderManaged(); err != nil {
+		out.Error(err.Error(), ErrCodeInvalidOperation)
+		exitCLI(1)
 		return
 	}
 	removed, err := session.DetachSkillFromProject(inst.ProjectPath, skillRef, *sourceName)
