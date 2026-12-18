@@ -2087,6 +2087,13 @@ agent-deck changes none of it:
 A refused command exits 1 with `... managed by stack provider "<command>"`.
 Hooks, env files, `command` and `wrapper` work as for any other session.
 
+To see the stack, use `agent-deck session show <session>` (a `Stack:` block,
+and a `stack` object in `--json`), `agent-deck session current --json`, or
+the TUI preview pane (dimmed `Stack:` rows). `agent-deck session refresh-stack
+<session>` and the TUI key `alt+r` (`refresh_stack`) run the provider again,
+for example after a plugin was installed; the running agent only picks the
+change up on its next restart.
+
 ## Path Resolution
 
 All `env_file` and `env_files` path values support the following formats:

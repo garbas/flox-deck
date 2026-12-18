@@ -3663,6 +3663,10 @@ func (h *Home) updateInner(msg tea.Msg) (tea.Model, tea.Cmd) {
 		h.invalidatePreviewCache(msg.sessionID)
 		return h, nil
 
+	case providerStackRefreshedMsg:
+		h.handleProviderStackRefreshed(msg)
+		return h, nil
+
 	case sessionRestartedMsg:
 		if msg.err != nil {
 			// Restart failed - clear resuming animation immediately so user can retry.
@@ -6439,7 +6443,7 @@ func (h *Home) handleMainKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 					return h, nil
 				}
 				if err := item.Session.RefuseIfStackProviderManaged(); err != nil {
-					h.setError(err)
+					h.setError(h.stackManagedHint(err))
 					return h, nil
 				}
 				h.mcpDialog.SetSize(h.width, h.height)
@@ -6467,7 +6471,7 @@ func (h *Home) handleMainKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 			if item.Type == session.ItemTypeSession && item.Session != nil &&
 				session.IsClaudeCompatible(item.Session.Tool) {
 				if err := item.Session.RefuseIfStackProviderManaged(); err != nil {
-					h.setError(err)
+					h.setError(h.stackManagedHint(err))
 					return h, nil
 				}
 				h.pluginDialog.SetSize(h.width, h.height)
@@ -6552,13 +6556,27 @@ func (h *Home) handleMainKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		}
 		return h, nil
 
+	case defaultHotkeyBindings[hotkeyRefreshStack]:
+		if h.cursor < len(h.flatItems) {
+			item := h.flatItems[h.cursor]
+			if item.Type == session.ItemTypeSession && item.Session != nil {
+				if !item.Session.HasStackProvider() {
+					h.setError(fmt.Errorf("no stack_provider for tool %q", item.Session.Tool))
+					return h, nil
+				}
+				h.setNotice("Refreshing stack…")
+				return h, h.refreshProviderStack(item.Session)
+			}
+		}
+		return h, nil
+
 	case defaultHotkeyBindings[hotkeySkillsManager]:
 		if h.cursor < len(h.flatItems) {
 			item := h.flatItems[h.cursor]
 			if item.Type == session.ItemTypeSession && item.Session != nil &&
 				session.SupportsProjectSkills(item.Session.Tool) {
 				if err := item.Session.RefuseIfStackProviderManaged(); err != nil {
-					h.setError(err)
+					h.setError(h.stackManagedHint(err))
 					return h, nil
 				}
 				h.skillDialog.SetSize(h.width, h.height)

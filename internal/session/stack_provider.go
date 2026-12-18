@@ -41,8 +41,8 @@ const (
 type ProviderStack struct {
 	// Provider is the command that produced this stack.
 	Provider string `json:"provider"`
-	// ResolvedAt is when the provider ran.
-	ResolvedAt time.Time `json:"resolved_at"`
+	// ResolvedAt is when the provider ran. Zero when it has not run yet.
+	ResolvedAt time.Time `json:"resolved_at,omitzero"`
 	// Plugins is the parsed provider output. Empty when the provider failed.
 	Plugins []StackPlugin `json:"plugins,omitempty"`
 	// Error is the first line of the failure, empty on success.
@@ -245,4 +245,64 @@ func ReadProviderStackFromToolData(td json.RawMessage) *ProviderStack {
 		return nil
 	}
 	return blob.ProviderStack
+}
+
+// StackForDisplay returns what to show for this session's stack: the cached
+// stack, or, when the tool has a provider that has not run yet, a stack
+// naming only the provider. Nil when there is nothing to show.
+func (i *Instance) StackForDisplay() *ProviderStack {
+	if stack := i.GetProviderStack(); stack != nil {
+		return stack
+	}
+	if provider := i.StackProvider(); provider != "" {
+		return &ProviderStack{Provider: provider}
+	}
+	return nil
+}
+
+// Status is a one-line summary of the stack for humans: "unknown: <error>",
+// "not resolved yet" or "<n> plugins, <n> skills, <n> MCPs".
+func (s *ProviderStack) Status() string {
+	switch {
+	case s == nil:
+		return ""
+	case s.Error != "":
+		return "unknown: " + s.Error
+	case s.ResolvedAt.IsZero():
+		return "not resolved yet"
+	}
+	skills, mcps := 0, 0
+	for _, p := range s.Plugins {
+		skills += len(p.Skills)
+		mcps += len(p.MCPs)
+	}
+	return fmt.Sprintf("%d plugins, %d skills, %d MCPs", len(s.Plugins), skills, mcps)
+}
+
+// PluginLines renders one line per plugin:
+// "<name> <version>  skills: a, b  mcps: x". Empty parts are left out.
+func (s *ProviderStack) PluginLines() []string {
+	if s == nil {
+		return nil
+	}
+	lines := make([]string, 0, len(s.Plugins))
+	for _, p := range s.Plugins {
+		var b strings.Builder
+		b.WriteString(p.Name)
+		if p.Version != "" {
+			b.WriteString(" " + p.Version)
+		}
+		if len(p.Skills) > 0 {
+			b.WriteString("  skills: " + strings.Join(p.Skills, ", "))
+		}
+		if len(p.MCPs) > 0 {
+			names := make([]string, 0, len(p.MCPs))
+			for _, m := range p.MCPs {
+				names = append(names, m.Name)
+			}
+			b.WriteString("  mcps: " + strings.Join(names, ", "))
+		}
+		lines = append(lines, b.String())
+	}
+	return lines
 }

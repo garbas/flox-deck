@@ -366,6 +366,9 @@ func handleSessionCurrent(profileArg string, args []string) {
 	if identityFile := os.Getenv(session.IdentityFileEnv); identityFile != "" {
 		jsonData["identity_file"] = identityFile
 	}
+	if instData.ProviderStack != nil {
+		jsonData["stack"] = instData.ProviderStack
+	}
 
 	// Build human-readable output
 	var sb strings.Builder
@@ -385,6 +388,9 @@ func handleSessionCurrent(profileArg string, args []string) {
 	}
 	if instData.ParentSessionID != "" {
 		sb.WriteString(fmt.Sprintf("Parent:  %s\n", instData.ParentSessionID))
+	}
+	if instData.ProviderStack != nil {
+		writeStackLines(&sb, instData.ProviderStack)
 	}
 
 	out.Print(sb.String(), jsonData)

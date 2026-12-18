@@ -1302,6 +1302,10 @@ func (h *Home) renderPreviewPane(width, height int) string {
 			b.WriteString("\n")
 		}
 
+		// Stack a stack_provider owns (cached at spawn; no config read here,
+		// this runs on every render).
+		renderProviderStackLines(&b, selected.GetProviderStack(), width-4)
+
 		// Fork hint when session can be forked
 		if selected.CanFork() {
 			quickForkKey := h.actionKey(hotkeyQuickFork)
