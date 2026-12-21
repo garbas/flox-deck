@@ -662,6 +662,14 @@ func handleLaunchCommand(profile string, args []string, inspectFlags func(*flag.
 		newInstance.Channels = channelFlags
 	}
 
+	// A stack provider owns the session's MCPs and plugins (stack_provider.go).
+	if len(pluginFlags) > 0 || len(mcpFlags) > 0 {
+		if err := newInstance.RefuseIfStackProviderManaged(); err != nil {
+			out.Error(err.Error()+"; drop --plugin/--mcp", ErrCodeInvalidOperation)
+			exitCLI(1)
+		}
+	}
+
 	// Apply --plugin flags (catalog-only, claude-only, RFC docs/rfc/PLUGIN_ATTACH.md).
 	if len(pluginFlags) > 0 {
 		if !session.IsClaudeCompatible(newInstance.Tool) {

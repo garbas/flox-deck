@@ -1705,6 +1705,10 @@ func (i *Instance) CanRestartFresh() bool {
 // Otherwise, MCPs will use stdio configs (npx ...)
 // Returns error if .mcp.json write fails
 func (i *Instance) regenerateMCPConfig() error {
+	if i.HasStackProvider() {
+		// The stack provider owns this session's MCP config.
+		return nil
+	}
 	if IsCodexCompatible(i.Tool) {
 		ClearCodexMCPCache(i.getCodexHomeDir())
 		mcpInfo := i.GetMCPInfo()

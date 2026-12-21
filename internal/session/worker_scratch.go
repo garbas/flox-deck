@@ -905,7 +905,7 @@ func (i *Instance) prepareWorkerScratchConfigDirForSpawn() {
 	// Step 1: install plugin code into the SOURCE profile (not scratch).
 	// Best-effort — failures log but don't block. Runs first so the
 	// subsequent scratch's plugins/ symlink resolves to a populated tree.
-	if len(i.Plugins) > 0 {
+	if len(i.Plugins) > 0 && !i.HasStackProvider() {
 		_ = i.EnsurePluginsInstalled(sourceDir)
 	}
 
