@@ -284,6 +284,10 @@ type InstanceData struct {
 	// Lives in the tool_data extras zone (instructions_files_persist.go).
 	InstructionsFiles []string `json:"instructions_files,omitempty"`
 
+	// ProviderStack mirrors Instance.ProviderStack. Lives in the tool_data
+	// extras zone (stack_provider.go).
+	ProviderStack *ProviderStack `json:"provider_stack,omitempty"`
+
 	// QueuedMessage mirrors Instance.QueuedMessage (tool_data extras zone,
 	// queued_start.go).
 	QueuedMessage string `json:"queued_message,omitempty"`
@@ -1340,6 +1344,7 @@ func instanceToRow(inst *Instance) (*statedb.InstanceRow, error) {
 		applyToolDataString(m, toolDataContextLevelKey, inst.ContextLevel)
 		// #3206: per-session instruction files, read at every spawn.
 		applyInstructionsFiles(m, inst.InstructionsFiles)
+		applyProviderStack(m, inst.GetProviderStack())
 		applyToolDataString(m, toolDataQueuedMessageKey, inst.QueuedMessage)
 		applyToolDataString(m, toolDataPromptSuggestionsKey, inst.PromptSuggestions)
 		applyToolDataString(m, toolDataWaitTimeoutKey, inst.WaitTimeout)
@@ -1890,6 +1895,7 @@ func (s *Storage) convertToInstances(data *StorageData) ([]*Instance, []*GroupDa
 			ReportsTo:                    instData.ReportsTo,
 			ContextLevel:                 instData.ContextLevel,
 			InstructionsFiles:            instData.InstructionsFiles,
+			ProviderStack:                instData.ProviderStack,
 			QueuedMessage:                instData.QueuedMessage,
 			PromptSuggestions:            instData.PromptSuggestions,
 			WaitTimeout:                  instData.WaitTimeout,

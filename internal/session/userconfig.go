@@ -2690,6 +2690,15 @@ type ClaudeSettings struct {
 	// UseTeammateMode enables --teammate-mode tmux by default for Claude sessions.
 	UseTeammateMode bool `toml:"use_teammate_mode,omitempty"`
 
+	// StackProvider is a command that reports the plugins, skills and MCP
+	// servers of a Claude session as JSON ({"plugins": [...]}, see
+	// stack_provider.go). When set, agent-deck runs it once per spawn in the
+	// session's project directory, caches the result on the session, and
+	// treats the stack as owned by the provider. Example:
+	// stack_provider = "flox-agent list --json --agent claude"
+	// Default: "" (no provider; agent-deck manages MCPs and skills itself)
+	StackProvider string `toml:"stack_provider,omitempty"`
+
 	// EnvFile is a .env file specific to Claude sessions
 	// Sourced AFTER global [shell].env_files
 	// Path can be absolute, ~ for home, $HOME/${VAR} for env vars, or relative to session working directory
@@ -3955,6 +3964,12 @@ type ToolDef struct {
 
 	// SessionIDJsonPath is the jq path to extract session ID from JSON output
 	SessionIDJsonPath string `toml:"session_id_json_path,omitempty"`
+
+	// StackProvider is a command that reports the plugins, skills and MCP
+	// servers of this tool's sessions as JSON. Same contract as
+	// [claude].stack_provider; a value here wins over it.
+	// Default: "" (no provider)
+	StackProvider string `toml:"stack_provider,omitempty"`
 
 	// EnvFile is a .env file specific to this tool
 	// Sourced AFTER global [shell].env_files
