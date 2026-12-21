@@ -202,6 +202,7 @@ For task-oriented examples see the [CLI guide](../../skills/agent-deck/reference
   - [`session queue`](#agent-deck-session-queue)
   - [`session recent`](#agent-deck-session-recent)
   - [`session ref`](#agent-deck-session-ref)
+  - [`session refresh-stack`](#agent-deck-session-refresh-stack)
   - [`session remove`](#agent-deck-session-remove)
   - [`session restart`](#agent-deck-session-restart)
   - [`session revive`](#agent-deck-session-revive)
@@ -4002,6 +4003,7 @@ Commands:
   update <id> --no-parent          Alias for unset-parent <id>
   update <id> --parent <pid>       Alias for set-parent <id> <pid>
   set-transition-notify <id> <on|off>  Enable/disable transition notifications
+  refresh-stack <id>                   Re-run the tool's stack_provider and cache the stack
   set-title-lock <id> <on|off>         Lock/unlock title from Claude session-name sync (#697)
 
 Global Options:
@@ -4696,6 +4698,26 @@ Examples:
   agent-deck session ref auth-fix reviewer          # type the reference into reviewer
   agent-deck session ref auth-fix reviewer --print  # just print it
   agent-deck session ref a1b2c3d4 e5f6a7b8 --json
+```
+
+## agent-deck session refresh-stack
+
+```text
+Usage: agent-deck session refresh-stack <session>
+
+Run the session tool's stack_provider again and cache what it reports.
+agent-deck already runs it at every start and restart.
+
+Options:
+  -json
+    	Output as JSON
+  -q	Minimal output (short)
+  -quiet
+    	Minimal output
+
+Examples:
+  agent-deck session refresh-stack my-session
+  agent-deck session refresh-stack my-session --json
 ```
 
 ## agent-deck session remove

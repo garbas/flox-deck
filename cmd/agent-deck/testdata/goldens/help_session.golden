@@ -50,6 +50,7 @@ Commands:
   update <id> --no-parent          Alias for unset-parent <id>
   update <id> --parent <pid>       Alias for set-parent <id> <pid>
   set-transition-notify <id> <on|off>  Enable/disable transition notifications
+  refresh-stack <id>                   Re-run the tool's stack_provider and cache the stack
   set-title-lock <id> <on|off>         Lock/unlock title from Claude session-name sync (#697)
 
 Global Options:

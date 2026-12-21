@@ -24,9 +24,11 @@ const (
 	hotkeyMCPManager       = "mcp_manager"
 	hotkeyPluginManager    = "plugin_manager"
 	hotkeySkillsManager    = "skills_manager"
-	hotkeyTogglePreview    = "toggle_preview"
-	hotkeyCycleGroupView   = "cycle_group_view"
-	hotkeyCycleTimeFilter  = "cycle_time_filter"
+	// hotkeyRefreshStack re-runs the selected session's stack_provider.
+	hotkeyRefreshStack    = "refresh_stack"
+	hotkeyTogglePreview   = "toggle_preview"
+	hotkeyCycleGroupView  = "cycle_group_view"
+	hotkeyCycleTimeFilter = "cycle_time_filter"
 	// hotkeySortOrder cycles the list's sort mode (manual → longest waiting →
 	// newest started → name → status). Unlike group_sort in config.toml it is a
 	// viewing preference of this machine and lives in ui_state, so pressing it
@@ -165,6 +167,7 @@ var hotkeyActionOrder = []string{
 	hotkeyMCPManager,
 	hotkeyPluginManager,
 	hotkeySkillsManager,
+	hotkeyRefreshStack,
 	hotkeyTogglePreview,
 	hotkeyCycleGroupView,
 	hotkeyCycleTimeFilter,
@@ -230,6 +233,7 @@ var defaultHotkeyBindings = map[string]string{
 	hotkeyMCPManager:       "m",
 	hotkeyPluginManager:    "L",
 	hotkeySkillsManager:    "s",
+	hotkeyRefreshStack:     "alt+r",
 	hotkeyTogglePreview:    "v",
 	hotkeyCycleGroupView:   "t",
 	hotkeyCycleTimeFilter:  "*",

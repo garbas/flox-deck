@@ -266,6 +266,7 @@ func (h *HelpOverlay) allKeySections() []helpSection {
 	mcpKey := h.key(hotkeyMCPManager, "m")
 	pluginKey := h.key(hotkeyPluginManager, "L")
 	skillsKey := h.key(hotkeySkillsManager, "s")
+	refreshStackKey := h.key(hotkeyRefreshStack, "alt+r")
 	previewKey := h.key(hotkeyTogglePreview, "v")
 	groupViewKey := h.key(hotkeyCycleGroupView, "t")
 	timeFilterKey := h.key(hotkeyCycleTimeFilter, "*")
@@ -393,6 +394,7 @@ func (h *HelpOverlay) allKeySections() []helpSection {
 				{mcpKey, "MCP Manager (Claude/Codex/Gemini/Cursor/OpenCode)"},
 				{pluginKey, "Plugin Manager (Claude — RFC PLUGIN_ATTACH.md)"},
 				{skillsKey, "Skills Manager"},
+				{refreshStackKey, "Refresh stack from the tool's stack_provider"},
 				{CostDashboardKey, "Cost Dashboard"},
 				{previewKey, "Toggle preview mode (output/stats/both)"},
 				{"O", "Toggle preview orientation (right / below — portrait monitors)"},

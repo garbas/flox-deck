@@ -140,7 +140,7 @@ var completionTree = []completionNode{
 			"start", "stop", "remove", "cleanup", "prune", "archive", "unarchive",
 			"restart", "revive", "fork", "handoff", "attach", "focus", "show",
 			"viewers", "current", "primer", "set-parent", "unset-parent", "update", "set-transition-notify",
-			"set-title-lock", "set", "switch-account", "switch-settle", "move", "send", "ref", "approve",
+			"refresh-stack", "set-title-lock", "set", "switch-account", "switch-settle", "move", "send", "ref", "approve",
 			"send-keys", "command", "commands", "output", "children", "search",
 		},
 		args: map[string][]argKind{
@@ -161,6 +161,7 @@ var completionTree = []completionNode{
 			"unset-parent":          {argSession},
 			"update":                {argSession},
 			"set-transition-notify": {argSession},
+			"refresh-stack":         {argSession},
 			"set-title-lock":        {argSession},
 			"set":                   {argSession},
 			"switch-account":        {argSession, argProfile},
