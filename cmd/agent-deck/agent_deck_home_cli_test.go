@@ -33,7 +33,7 @@ func agentDeckHomeHelpOutput(t *testing.T, value string) (out, home string) {
 
 // Without an active override (unset, empty or relative), --help must be the
 // base release's text byte for byte: no AGENT_DECK_HOME row, no Home line.
-// testdata/help_unset_base.txt is `agent-deck --help` of 5d5bce3d run with
+// testdata/help_unset_base.txt is `agent-deck --help` of 76b01716 run with
 // HOME=<HOME> and no XDG overrides.
 func TestAgentDeckHome_HelpUnsetMatchesBase(t *testing.T) {
 	want, err := os.ReadFile(filepath.Join("testdata", "help_unset_base.txt"))
